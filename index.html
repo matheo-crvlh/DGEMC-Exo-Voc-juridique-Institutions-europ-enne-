@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz DGEMC</title>
+<style>
+:root{--blue:#1e3f8f;--blue2:#2f6fd0;--light:#eaf1fd;--yellow:#f7c948;--yl:#fff6d6;--ok:#1e9e5a;--okbg:#e6f7ee;--ko:#d6403a;--kobg:#fdeceb;--grey:#6b7280;--line:#dbe3f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f8fe;color:#1b2540;line-height:1.45}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--yellow);box-shadow:0 2px 8px rgba(30,63,143,.12);padding:10px 16px}
+.hwrap{max-width:860px;margin:0 auto}
+.htop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+h1{font-size:1.1rem;margin:0;color:var(--blue)}
+.hlab{font-size:.78rem;color:var(--grey)}
+.bar{height:12px;background:#e3e9f5;border-radius:99px;overflow:hidden;position:relative;margin-top:6px}
+.bar .seen{position:absolute;left:0;top:0;bottom:0;background:#b9cdf3;transition:width .4s}
+.bar .mast{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--blue2),var(--ok));transition:width .4s}
+.bar.thin{height:8px}
+.bar .sess{position:absolute;left:0;top:0;bottom:0;background:var(--yellow);transition:width .3s}
+#sessWrap{display:none;margin-top:6px}
+main{max-width:860px;margin:0 auto;padding:18px 16px 30px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(30,63,143,.06)}
+h2{margin:0 0 10px;color:var(--blue);font-size:1.15rem}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.theme{display:block;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}
+.theme.on{border-color:var(--blue2);background:var(--light)}
+.theme input{margin-right:6px}
+.theme b{font-size:.93rem}
+.theme small{display:block;color:var(--grey);margin-top:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size:.95rem;background:#fff}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn{background:var(--blue);color:#fff}.btn:hover{background:var(--blue2)}
+.btn2{background:var(--yellow);color:#3a2f00}
+.btn3{background:#fff;color:var(--blue);border:2px solid var(--blue2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.qhead{display:flex;justify-content:space-between;font-size:.82rem;color:var(--grey);margin-bottom:8px}
+.tag{background:var(--yl);color:#7a5b00;border-radius:99px;padding:2px 10px;font-weight:600}
+.q{font-size:1.08rem;font-weight:600;margin-bottom:14px;white-space:pre-line}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);margin-bottom:8px;font-weight:500;padding:11px 14px}
+.opt:hover:not(:disabled){border-color:var(--blue2);background:var(--light)}
+.opt.good{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--ko);background:var(--kobg)}
+.opt:disabled{cursor:default}
+input[type=text]{width:100%;padding:12px;border-radius:10px;border:2px solid var(--line);font-size:1rem}
+input[type=text]:focus{outline:none;border-color:var(--blue2)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:.95rem}
+.fb.good{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--kobg);border-left:5px solid var(--ko)}
+.score{font-size:2.4rem;font-weight:800;color:var(--blue);text-align:center}
+.thr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:.9rem}
+.thr span:first-child{width:190px;flex-shrink:0}
+.thr .bar{flex:1;margin:0}
+.err{font-size:.88rem;border-left:4px solid var(--ko);background:var(--kobg);padding:8px 10px;margin:6px 0;border-radius:6px}
+footer{max-width:860px;margin:0 auto;padding:6px 16px 40px}
+footer .card{background:var(--yl);border-color:#f0dc8a}
+footer p{margin:0 0 8px;font-size:.85rem;color:#5b4a00}
+.modalbg{position:fixed;inset:0;background:rgba(15,25,55,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:14px;padding:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.modal textarea{width:100%;height:160px;font-family:monospace;font-size:.75rem;border:1px solid var(--line);border-radius:8px;padding:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b2540;color:#fff;padding:10px 18px;border-radius:99px;z-index:60;font-size:.9rem}
+.mini{font-size:.8rem;color:var(--grey)}
+@media(max-width:560px){.thr span:first-child{width:110px}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="htop"><h1>🎓 Quiz DGEMC – DST</h1><span class="hlab" id="gLabel"></span></div>
+  <div class="bar" title="Bleu clair : questions déjà vues · Dégradé : questions maîtrisées (dernière réponse juste)"><div class="seen" id="gSeen"></div><div class="mast" id="gMast"></div></div>
+  <div id="sessWrap"><div class="htop"><span class="hlab" id="sLabel"></span><span class="hlab" id="sScore"></span></div><div class="bar thin"><div class="sess" id="sBar"></div></div></div>
+</div></header>
+
+<main id="app"></main>
+
+<footer><div class="card">
+  <p><b>💾 Sauvegarde de ta progression</b> – Tes résultats sont enregistrés dans ce navigateur. Exporte-les dans un fichier pour les garder ou les retrouver sur un autre appareil.</p>
+  <div class="row">
+    <button class="btn" id="bExp">⬇️ Exporter</button>
+    <button class="btn2" id="bImp">⬆️ Importer</button>
+    <button class="btn3" id="bTxt">📋 Sauvegarde en texte</button>
+    <button class="btn3" id="bReset" style="border-color:var(--ko);color:var(--ko)">🗑 Réinitialiser</button>
+    <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+  </div>
+  <p class="mini" id="saveInfo"></p>
+</div></footer>
+
+<script>
+// ===================== DONNÉES =====================
+const THEMES={
+ methode:{n:"Méthode de l'exercice",ico:"🧭"},
+ ex15:{n:"Exo 15 – Contrat, vices du consentement",ico:"📝"},
+ ex2:{n:"Exo 2 – Dignité, esclavage moderne",ico:"⚖️"},
+ ex7:{n:"Exo 7 – Vie privée, données, internet",ico:"🔒"},
+ ex4:{n:"Vocab ex. 4 – Adjectifs et noms (-ible/-able/-bilité)",ico:"🔤"},
+ ex5:{n:"Vocab ex. 5 – Mots manquants",ico:"✍️"},
+ ex9:{n:"Vocab ex. 9 – Juridictions et procédure",ico:"🏛"},
+ ex10:{n:"Vocab ex. 10 – Phrases à reconstituer",ico:"🔗"},
+ inst:{n:"Institutions européennes",ico:"🇪🇺"}
+};
+const Q=[];const cnt={};
+function add(t,o){cnt[t]=(cnt[t]||0)+1;o.theme=t;o.id=t+"-"+cnt[t];Q.push(o)}
+function qcm(t,q,opts,good,ex){add(t,{type:"qcm",q,opts,good,ex})}
+function txt(t,q,acc,ex){add(t,{type:"txt",q,acc,ex})}
+
+// --- Méthode
+qcm("methode","Face à un exercice avec mise en situation, que faut-il faire en premier ?",["Lire attentivement la situation et les annexes, et repérer les faits","Écrire la conclusion directement","Recopier toutes les annexes","Donner son avis personnel"],0,"On commence toujours par lire la situation, les questions et les annexes, puis on repère les faits importants.");
+qcm("methode","Que faut-il faire des faits de la mise en situation ?",["Tous les recopier","Sélectionner les faits juridiquement pertinents","Les ignorer et citer seulement la loi","Les modifier pour coller à la règle"],1,"Seuls les faits utiles pour appliquer la règle de droit comptent (ex. : ITT de 15 jours, violences pour faire signer).");
+qcm("methode","Dans le syllogisme juridique, la majeure correspond à…",["La règle de droit","Les faits de l'espèce","La conclusion","L'opinion de l'élève"],0,"Majeure = règle de droit (article, texte de l'annexe) ; mineure = faits ; conclusion = résultat de l'application de la règle aux faits.");
+qcm("methode","Dans le syllogisme juridique, la mineure correspond à…",["La règle de droit","Les faits de l'espèce","La jurisprudence uniquement","La sanction"],1,"La mineure rapproche les faits de la règle : « en l'espèce, Manuel a exercé des violences… ».");
+txt("methode","Le fait de rattacher une situation à une catégorie juridique s'appelle la… (un mot)",["qualification","la qualification"],"Qualifier juridiquement, c'est donner le « nom juridique » aux faits (ex. : traite des êtres humains, violence vice du consentement).");
+qcm("methode","Que demande la consigne « Justifier » ?",["Donner une opinion","Expliquer en s'appuyant sur un texte ou une annexe","Résumer la mise en situation","Citer un exemple au hasard"],1,"Justifier = appuyer sa réponse sur une règle précise (article, tableau d'annexe) et l'appliquer aux faits.");
+qcm("methode","Que veut dire « Proposer une argumentation » pour une personne (ex. Mme Landier) ?",["Chercher des arguments juridiques qui lui sont favorables, fondés sur les textes et les faits","Dire qui a raison moralement","Raconter l'histoire","Critiquer l'autre partie"],0,"On se met à la place de la personne et on construit des arguments : règle + faits + conséquence.");
+qcm("methode","Pourquoi doit-on citer les annexes dans ses réponses ?",["Pour remplir la copie","Parce qu'elles fournissent la règle de droit (articles, tableaux) qui appuie le raisonnement","Ce n'est pas utile","Pour montrer qu'on les a lues sans les utiliser"],1,"Les annexes sont les sources du raisonnement : on cite l'article ou le document précis (ex. : art. 1112 du Code civil).");
+qcm("methode","Quel vocabulaire faut-il employer ?",["Des termes juridiques précis (tribunal correctionnel, délit, nullité…)","Le langage courant","Des abréviations personnelles","Peu importe"],0,"Le DGEMC évalue aussi la précision du vocabulaire : « le juge » ne suffit pas, on précise la juridiction.");
+qcm("methode","Comment structurer une réponse à une question de l'exercice ?",["Règle de droit → faits → conclusion claire, en phrases complètes","Juste « oui » ou « non »","Une liste de mots-clés","Conclusion sans explication"],0,"Une bonne réponse : je cite la règle, je l'applique aux faits, je conclus en répondant à la question.");
+qcm("methode","Dans quel ordre répondre aux questions ?",["Dans l'ordre de l'énoncé, en numérotant","Du plus facile au plus difficile, sans numéroter","Dans le désordre","Une seule grande réponse"],0,"On respecte la numérotation de l'énoncé : le correcteur retrouve ainsi vite chaque réponse.");
+
+// --- Exo 15
+qcm("ex15","Exo 15 : qu'est-ce qu'un contrat ?",["Un accord de volontés entre deux ou plusieurs personnes destiné à créer, modifier, transmettre ou éteindre des obligations","Un document écrit obligatoire signé devant notaire","Une décision de justice","Une promesse unilatérale sans engagement"],0,"Définition de l'article 1101 du Code civil (vu en cours : accord de volontés producteur d'effets juridiques).");
+qcm("ex15","Manuel frappe Mme Landier (ITT de 15 jours). Quelle est la nature de l'infraction ?",["Un délit","Une contravention","Un crime","Aucune infraction"],0,"D'après l'annexe 1 : ITT de plus de 8 jours → délit (3 ans d'emprisonnement et 45 000 € d'amende).");
+qcm("ex15","Quel tribunal est compétent pour juger Manuel ?",["Le tribunal correctionnel","Le tribunal de police","La cour d'assises","Le juge de proximité"],0,"ITT supérieure à 8 jours = délit = tribunal correctionnel (annexe 1).");
+qcm("ex15","Si l'ITT avait été inférieure ou égale à 8 jours, quel tribunal aurait été compétent ?",["Le tribunal de police","La cour d'assises","Le tribunal correctionnel","Le Conseil d'État"],0,"ITT ≤ 8 jours = contravention de 5e classe = tribunal de police.");
+qcm("ex15","Quel vice du consentement Mme Landier peut-elle invoquer ?",["La violence","L'erreur","Le dol","La lésion"],0,"Son consentement a été extorqué par des coups : c'est la violence (art. 1109 et 1112 du Code civil).");
+qcm("ex15","Quel article définit la violence comme « de nature à faire impression sur une personne raisonnable » ?",["Article 1112","Article 1111","Article 1113","Article 1117"],0,"Art. 1112 : la violence fait naître la crainte d'exposer sa personne ou sa fortune à un mal considérable et présent ; on tient compte de l'âge, du sexe et de la condition.");
+qcm("ex15","Quelle est la conséquence de la violence sur le contrat de vente ?",["Le contrat peut être annulé (cause de nullité)","Le contrat est toujours valable","Le contrat est nul automatiquement, sans juge","Le contrat est transformé en donation"],0,"Art. 1111 : la violence est une cause de nullité. Art. 1117 : la nullité n'est pas de plein droit.");
+qcm("ex15","Pourquoi Mme Landier doit-elle agir en justice pour conserver son terrain ?",["Parce que la convention n'est pas nulle de plein droit : il faut une action en nullité","Parce que le tribunal correctionnel annule automatiquement le contrat","Parce que le contrat n'existe pas","Parce que Manuel doit vendre"],0,"Art. 1117 : la convention contractée par violence donne seulement lieu à une action en nullité ou en rescision. Il faut saisir le juge civil.");
+qcm("ex15","Quel est l'argument principal de Mme Landier ?",["Son consentement n'était pas libre : il a été extorqué par violence (art. 1109, 1111, 1112)","Le prix était trop bas","Elle a changé d'avis","Le terrain est trop petit"],0,"On applique la règle (consentement vicié par violence) aux faits (coups jusqu'à ce qu'elle cède, ITT de 15 jours, plainte, condamnation).");
+qcm("ex15","Pourquoi faut-il encadrer la liberté contractuelle ?",["Pour protéger la partie faible et l'ordre public","Pour interdire tous les contrats","Pour favoriser les entreprises uniquement","Ce n'est pas nécessaire"],0,"La liberté de contracter peut conduire à des abus (déséquilibre). La loi impose des limites : protection du consommateur, du locataire, etc.");
+qcm("ex15","Quel est un exemple d'encadrement de la liberté contractuelle pour un contrat de location ?",["Loyer, durée et préavis encadrés par la loi pour protéger le locataire","Le propriétaire fixe tout librement","Le contrat est oral obligatoirement","Aucune règle"],0,"Le bail d'habitation est très réglementé (loyer encadré, préavis, dépôt de garantie plafonné…).");
+qcm("ex15","Quel est un exemple d'encadrement pour un contrat de téléphonie mobile ?",["Interdiction des clauses abusives, information du consommateur, encadrement de la durée d'engagement","Prix libre et sans limite","Aucune résiliation possible","Contrat sans écrit"],0,"Le contrat d'adhésion est rédigé par l'opérateur : la loi protège le consommateur.");
+qcm("ex15","L'article L211-1 du Code des assurances (annexe 3) illustre quelle limite à la liberté contractuelle ?",["L'obligation de contracter une assurance pour faire circuler un véhicule","L'interdiction de s'assurer","La liberté totale de choisir","La nullité des assurances"],0,"Il impose de souscrire une assurance responsabilité civile : la liberté de ne pas contracter est limitée.");
+
+// --- Exo 2
+qcm("ex2","Exo 2 : quelle qualification principale retenir pour la situation de Chantal ?",["Esclavage moderne / traite des êtres humains","Simple litige de travail","Vol","Abus de confiance"],0,"Recrutée et hébergée pour travailler dans des conditions contraires à sa dignité (art. 225-4-1 du Code pénal), elle est victime d'esclavage moderne.");
+qcm("ex2","Quelle est la peine prévue pour la traite des êtres humains (art. 225-4-1) ?",["7 ans d'emprisonnement et 150 000 € d'amende","3 ans et 45 000 €","15 ans","Une simple amende"],0,"Annexe 4 : 7 ans d'emprisonnement et 150 000 euros d'amende.");
+qcm("ex2","Quelle juridiction nationale peut juger l'oncle et la tante ?",["Le tribunal correctionnel","Le tribunal de police","La cour d'assises obligatoirement","Le tribunal de commerce"],0,"Annexe 2 : le tribunal correctionnel juge les délits (jusqu'à 10 ans). Il juge aussi les demandes de dommages-intérêts des victimes.");
+qcm("ex2","Quelle juridiction internationale peut être saisie ?",["La Cour européenne des droits de l'homme (CEDH)","La Cour d'assises","Le Conseil constitutionnel","La Commission européenne"],0,"Annexe 3 : la CEDH statue sur des requêtes individuelles ou étatiques alléguant des violations de la Convention.");
+qcm("ex2","Que doit faire Chantal avant de saisir la CEDH ?",["Avoir épuisé les voies de recours internes","Rien, elle peut saisir directement","Obtenir l'accord de son oncle","Demander l'autorisation à l'ONU"],0,"Principe de subsidiarité : la CEDH n'intervient qu'après les recours devant les juridictions nationales.");
+qcm("ex2","Contre qui la requête devant la CEDH est-elle dirigée ?",["Contre l'État (ici la France)","Directement contre l'oncle et la tante","Contre l'UNESCO","Contre l'association"],0,"La CEDH juge les États qui n'ont pas protégé les droits garantis par la Convention (ex. : interdiction de l'esclavage et de la servitude).");
+qcm("ex2","Quel texte de l'annexe 1 Chantal peut-elle invoquer ?",["L'article 4 de la Déclaration universelle des droits de l'homme","L'article 9 du Code civil","L'article 1112 du Code civil","L'article L211-1 du Code des assurances"],0,"Article 4 DUDH : nul ne sera tenu en esclavage ni en servitude ; l'esclavage et la traite sont interdits sous toutes leurs formes.");
+qcm("ex2","Quels faits montrent des conditions contraires à la dignité ?",["Travail jour et nuit, couchage sur le sol de la salle des chaudières, sous-alimentation, pendant 4 ans","Un salaire un peu bas","Un désaccord familial","Un changement de domicile"],0,"Ces faits correspondent aux « conditions de travail ou d'hébergement contraires à sa dignité » de l'art. 225-4-1.");
+qcm("ex2","Quel principe fondamental est bafoué par cette pratique ?",["La dignité de la personne humaine","Le secret de la correspondance","La liberté d'entreprendre","Le droit de propriété"],0,"On peut aussi citer la liberté individuelle, l'interdiction de l'esclavage et de la servitude, l'égalité entre les êtres humains.");
+qcm("ex2","Que peut obtenir Chantal comme réparation devant le tribunal correctionnel ?",["Des dommages-intérêts en tant que partie civile","Rien, seulement une peine","L'annulation d'un contrat","La dissolution du Parlement"],0,"Annexe 2 : le tribunal juge aussi les demandes de dommages-intérêts présentées par les victimes.");
+
+// --- Exo 7
+qcm("ex7","Exo 7 : quel article du Code civil protège la vie privée ?",["Article 9","Article 1112","Article 225-4-1","Article 4"],0,"Article 9 du Code civil : « Chacun a droit au respect de sa vie privée ».");
+qcm("ex7","Existe-t-il une définition légale de la vie privée ?",["Non, c'est la jurisprudence qui dit ce qui est protégé","Oui, dans l'article 9","Oui, dans la Constitution","Oui, dans la directive 95/46/CE"],0,"Annexe 1 : aucune définition légale ; les juges précisent au cas par cas.");
+qcm("ex7","Lequel de ces éléments relève de la vie privée selon l'annexe 1 ?",["L'image, la voix, l'état de santé, le domicile, la correspondance","Les faits révélés par les comptes rendus judiciaires","La situation patrimoniale d'un dirigeant de grande entreprise","Les débats judiciaires"],0,"Sont protégés : domicile, image, voix, grossesse, santé, vie sentimentale, correspondance (y compris au travail).");
+qcm("ex7","Quels sont les articles du Code pénal sur les sanctions de l'atteinte à la vie privée ?",["Articles 226-1 et suivants","Articles 1109 et suivants","Articles 225-4-1","Article 2 DDHC"],0,"Annexe 1 : articles 226-1 et suivants pour les peines prévues.");
+qcm("ex7","Quelle est la principale mission du Conseil constitutionnel ?",["Contrôler la conformité des lois à la Constitution","Juger les crimes","Voter les lois","Conseiller le gouvernement sur les contrats"],0,"Il vérifie que les lois respectent la Constitution et les droits fondamentaux.");
+qcm("ex7","Sur quel article de la Déclaration de 1789 le Conseil constitutionnel fonde-t-il le droit à la vie privée ?",["L'article 2 (liberté)","L'article 4 DUDH","L'article 9","L'article 16"],0,"Il considère que le droit à la vie privée découle de la liberté proclamée par l'article 2 de la DDHC de 1789.");
+qcm("ex7","Quels droits la directive 95/46/CE donne-t-elle à l'internaute ?",["Droit d'accès, de rectification, d'effacement ou de verrouillage de ses données","Droit de modifier la loi","Droit d'interdire internet","Aucun droit"],0,"Il peut demander au responsable du traitement (le moteur de recherche) l'accès et la rectification/effacement des données non conformes.");
+qcm("ex7","Qui est tenu d'assurer la confidentialité et la sécurité des données selon la directive ?",["Le responsable du traitement","L'internaute","Le tribunal","Le Conseil constitutionnel"],0,"Il doit protéger les données contre la destruction, la perte, l'altération, la diffusion ou l'accès non autorisé.");
+qcm("ex7","Quelle institution européenne a adopté la directive 95/46/CE ?",["Le Parlement européen et le Conseil","La CEDH","La Commission seule","Le Conseil européen"],0,"Directive du Parlement européen et du Conseil : lien avec la partie institutions (co-décision).");
+qcm("ex7","En quoi internet fragilise-t-il le droit à la vie privée ?",["Diffusion rapide et mondiale, durable, indexée par les moteurs de recherche","Il supprime les données automatiquement","Il protège toujours l'anonymat","Il n'a aucun effet"],0,"Photos, statuts, données collectées et conservées : difficile de contrôler et d'effacer. D'où la nécessité de textes protecteurs (ex. : droit à l'effacement).");
+
+// --- Ex 4
+const E4=[["Exploiter (un brevet)","exploitable",null],["Répondre (de ses actes)","responsable","responsabilité"],["Invoquer (un droit)","invocable","invocabilité"],["Excuser (quelqu'un)","excusable",null],["Céder (un droit)","cessible","cessibilité"],["Contester (un fait)","contestable","contestabilité"],["Opposer (quelque chose à quelqu'un)","opposable","opposabilité"],["Porter préjudice (à quelqu'un)","préjudiciable",null],["Diviser (un héritage)","divisible","divisibilité"],["Recevoir","recevable","recevabilité"],["Punir","punissable",null],["Apprécier","appréciable","appréciabilité"],["Révoquer","révocable","révocabilité"],["Élire","éligible","éligibilité"]];
+E4.forEach(r=>{txt("ex4","Donne l'ADJECTIF formé à partir du verbe : "+r[0],[r[1]],"Adjectif : "+r[1]+(r[2]?" · nom : "+r[2]:" (pas de nom demandé)")+".");});
+E4.filter(r=>r[2]).forEach(r=>{txt("ex4","Donne le NOM en -bilité correspondant à l'adjectif « "+r[1]+" »",[r[2]],"Adjectif : "+r[1]+" → nom : "+r[2]+".");});
+
+// --- Ex 5
+txt("ex5","Des élus ont demandé que la fraude électorale soit punie d'… automatique (élire).",["inéligibilité","l'inéligibilité"],"Inéligibilité : impossibilité d'être élu (privatif : in- + éligible).");
+txt("ex5","Le traitement subi par la jeune Togolaise lui a été fortement … (porter préjudice).",["préjudiciable"],"Préjudiciable : qui cause un dommage ou un tort.");
+txt("ex5","La famille qui l'a réduite en servitude a eu un comportement … (excuser).",["inexcusable"],"Inexcusable : qui ne peut pas être excusé (forme négative).");
+txt("ex5","Elle doit assumer l'entière … de ses actes (répondre de).",["responsabilité","la responsabilité"],"Responsabilité : obligation de répondre de ses actes et d'en réparer les conséquences.");
+txt("ex5","Toute distinction opérée entre les personnes physiques en raison de leur handicap est … (punir).",["punissable"],"Punissable : qui peut être puni par la loi.");
+txt("ex5","L'offre de prêt immobilier est un engagement ferme et … de la banque de maintenir son accord de financement (révoquer).",["irrévocable"],"Irrévocable : qui ne peut pas être retiré ou annulé.");
+txt("ex5","Le patrimoine se compose de biens … monétairement (apprécier).",["appréciables","appréciable"],"Appréciables : évaluables en argent.");
+txt("ex5","Les éléments du patrimoine sont … (céder).",["cessibles","cessible"],"Cessibles : qui peuvent être cédés.");
+txt("ex5","Les éléments du patrimoine sont … (transmettre).",["transmissibles","transmissible"],"Transmissibles : qui peuvent être transmis (ex. : par succession).");
+txt("ex5","Les éléments du patrimoine sont … (saisir).",["saisissables","saisissable"],"Saisissables : les créanciers peuvent les saisir.");
+txt("ex5","Le patrimoine, universalité juridique, est … entre vifs (céder).",["incessible"],"Incessible entre vifs : on ne peut pas céder son patrimoine en bloc.");
+txt("ex5","Le patrimoine, universalité juridique, est … (diviser).",["indivisible"],"Indivisible : une personne n'a qu'un seul patrimoine.");
+txt("ex5","L'existence d'un dommage est une condition de … de l'action civile (recevoir).",["recevabilité","la recevabilité"],"Recevabilité : conditions pour que le juge accepte d'examiner la demande.");
+txt("ex5","Il est impossible de revenir sur ce choix : il s'agit d'un acte … (révoquer).",["irrévocable"],"Irrévocable : on ne peut pas revenir dessus.");
+
+// --- Ex 9
+qcm("ex9","La Cour d'assises … des crimes passibles de la réclusion criminelle.",["connaît","recherche","inspecte","observe"],0,"On dit qu'une juridiction « connaît » d'une affaire = elle est compétente pour la juger. Composition : 3 juges et 9 jurés.");
+qcm("ex9","Le Conseil de prud'hommes est compétent pour juger des … entre salariés et employeurs.",["litiges","instances","arbitrages","audiences"],0,"Un litige est un différend soumis à un juge ; ici, conflits sur le contrat de travail.");
+qcm("ex9","Lorsqu'une partie n'est pas satisfaite du jugement rendu en …, elle peut faire appel devant la cour d'appel.",["première instance","première partie","premier lieu","premier ressort juridique"],0,"Jugement de première instance : premier degré de juridiction ; l'appel donne un second jugement au fond.");
+qcm("ex9","Dans l'ordre administratif, la partie non satisfaite peut … devant la cour administrative d'appel.",["faire appel","protester","faire valoir","contester l'avis"],0,"On « fait appel » devant la cour administrative d'appel.");
+qcm("ex9","Le Conseil d'État vérifie si le droit a été correctement appliqué. Il ne rejuge pas l'affaire …",["au fond","en droit","dans les faits","en appel"],0,"Juge de cassation : il contrôle l'application du droit (il juge en droit) mais ne rejuge pas le fond. ⚠️ Compare avec ta correction de cours (réponse entourée sur ta feuille).");
+qcm("ex9","En matière administrative, le Conseil d'État … des avis sur les questions dont le Gouvernement le saisit.",["émet","édite","régule","stoppe"],0,"Fonction consultative du Conseil d'État : il émet des avis (distincte de sa fonction juridictionnelle).");
+
+// --- Ex 10
+qcm("ex10","Reconstitue : « Quiconque conteste la décision rendue en premier ressort … »",["peut faire appel.","doit respecter les principes du contradictoire.","a droit de se faire assister par le défenseur de son choix.","doit être jugé par un juge impartial."],0,"Conteste la décision rendue en premier ressort → peut faire appel.");
+qcm("ex10","Reconstitue : « Le juge … »",["doit respecter les principes du contradictoire et du respect des droits de la défense.","peut faire appel.","a droit de se faire assister.","conteste la décision."],0,"C'est le juge qui doit respecter le contradictoire et les droits de la défense.");
+qcm("ex10","Reconstitue : « Il appartient au juge … »",["d'expliquer les motifs de sa décision.","de se faire assister par un défenseur.","de faire appel.","d'être jugé par un juge impartial."],0,"Obligation de motiver sa décision.");
+qcm("ex10","Reconstitue : « Toute personne a droit … »",["de se faire assister par le défenseur de son choix.","d'expliquer les motifs de sa décision.","au juge.","peut faire appel."],0,"Droit à l'assistance d'un avocat (défenseur de son choix).");
+qcm("ex10","Reconstitue : « Chacun doit être jugé … »",["par un juge indépendant et impartial.","d'expliquer les motifs.","peut faire appel.","les principes du contradictoire."],0,"Droit à un juge indépendant et impartial. ⚠️ Plusieurs appariements peuvent fonctionner : vérifie ceux de ta correction.");
+
+// --- Institutions
+qcm("inst","Quelle est la composition du Conseil européen ?",["Les 27 chefs d'État et de gouvernement","Les ministres des 27 États","27 commissaires","720 députés"],0,"Il rassemble les chefs d'État et de gouvernement des États membres.");
+qcm("inst","Quel est le rôle du Conseil européen ?",["Défendre les intérêts des pays membres et donner les grandes orientations politiques et budgétaires","Voter les lois","Proposer les lois","Représenter directement les citoyens"],0,"Il fixe l'impulsion politique de l'Union ; il ne vote pas les lois.");
+qcm("inst","Qui compose la Commission européenne ?",["27 commissaires","27 chefs d'État","720 députés","Les ministres sectoriels"],0,"Un commissaire par État membre.");
+qcm("inst","Pour quel intérêt agit la Commission européenne ?",["L'intérêt général de l'Union","L'intérêt de son pays d'origine","Les intérêts des entreprises","Les intérêts du Conseil européen"],0,"Les commissaires sont indépendants de leur État d'origine.");
+qcm("inst","Pourquoi dit-on que la Commission est la « gardienne des traités » ?",["Elle veille au respect des traités","Elle écrit les traités seule","Elle juge les États","Elle élit le Parlement"],0,"Elle surveille que le droit de l'Union est bien appliqué.");
+qcm("inst","Que propose la Commission ?",["Les lois et le budget","Les juges de la CEDH","Les chefs d'État","Les députés"],0,"Elle a le monopole de l'initiative législative : elle propose, puis Parlement et Conseil de l'UE votent.");
+qcm("inst","Qui élit la présidence de la Commission et exerce un contrôle sur elle ?",["Le Parlement européen","Le Conseil de l'UE","La CEDH","Les citoyens directement"],0,"Selon ton schéma : le Parlement élit la présidence et exerce un pouvoir de contrôle (la Commission est responsable devant lui).");
+qcm("inst","Qui propose le candidat à la présidence de la Commission ?",["Le Conseil européen","Le Conseil de l'UE","Les commissaires","La CEDH"],0,"Précision de cours général : le Conseil européen propose un candidat, que le Parlement élit. À vérifier avec tes notes.");
+qcm("inst","Qui compose le Conseil de l'UE ?",["Les ministres des 27 États membres","Les 27 chefs d'État","27 commissaires","Des députés"],0,"Selon le sujet traité, ce sont les ministres concernés (agriculture, finances…).");
+qcm("inst","Quel est le rôle du Conseil de l'UE ?",["Représenter les États dans chaque domaine, coordonner les politiques et voter budget et lois","Gardienne des traités","Défendre uniquement les citoyens","Rendre des arrêts"],0,"Il est l'un des deux organes législatifs avec le Parlement.");
+qcm("inst","Combien de députés compte le Parlement européen ?",["720","27","705","450"],0,"D'après ton schéma : 720 députés.");
+qcm("inst","Comment sont désignés les députés européens ?",["Élus au suffrage universel direct","Nommés par les gouvernements","Tirés au sort","Désignés par la Commission"],0,"Élus par les citoyens des États membres.");
+qcm("inst","Qui le Parlement européen représente-t-il ?",["Les citoyens européens","Les États membres","Les entreprises","Les gouvernements"],0,"Le Parlement est la seule institution élue directement par les citoyens.");
+qcm("inst","Quelle procédure unit le Parlement européen et le Conseil de l'UE ?",["La co-décision : ils votent ensemble le budget et les lois","La cassation","La nomination","Le référendum"],0,"Ensemble, ils forment le pouvoir législatif de l'Union.");
+qcm("inst","Qu'appelle-t-on le « triangle institutionnel » ?",["Commission, Conseil de l'UE et Parlement européen","Conseil européen, CEDH et ONU","Parlement, Conseil européen et Conseil d'État","Commission, Cour de justice et BCE"],0,"La Commission propose ; le Conseil de l'UE et le Parlement votent. Le Conseil européen donne les grandes orientations.");
+qcm("inst","Quelle est la différence entre Conseil européen et Conseil de l'UE ?",["Le premier réunit les chefs d'État et de gouvernement ; le second les ministres","Aucune, c'est le même","Le premier vote les lois, le second non","Le premier est élu par les citoyens"],0,"Attention à ne pas les confondre !");
+qcm("inst","Qui donne les grandes orientations politiques et budgétaires ?",["Le Conseil européen","La Commission","Le Parlement","Le Conseil de l'UE"],0,"Flèche du schéma : le Conseil européen → orientations vers la Commission.");
+qcm("inst","Quelle institution est l'un des deux organes législatifs et composée de députés ?",["Le Parlement européen","Le Conseil européen","La Commission européenne","La CEDH"],0,"L'autre organe législatif est le Conseil de l'UE.");
+txt("inst","Quelle institution propose les lois et le budget ? (nom court)",["commission","la commission","commission europeenne","la commission europeenne"],"La Commission européenne : seule à proposer les textes.");
+txt("inst","Combien de commissaires dans la Commission ? (chiffre)",["27"],"27 commissaires.");
+txt("inst","Combien de députés au Parlement européen ? (chiffre)",["720"],"720 députés.");
+
+// ===================== ÉTAT & SAUVEGARDE =====================
+const KEY="dgemc_quiz_v1";
+let mem=null;
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.stats)return o}}catch(e){}return mem||{stats:{},sessions:[]}}
+let S=load();
+function save(){S.savedAt=Date.now();mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderGlobal()}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+
+function counts(list){let seen=0,mast=0;list.forEach(q=>{const s=S.stats[q.id];if(s&&s.s>0){seen++;if(s.l)mast++}});return{seen,mast,tot:list.length}}
+function renderGlobal(){
+  const c=counts(Q);
+  $("gSeen").style.width=(100*c.seen/c.tot)+"%";
+  $("gMast").style.width=(100*c.mast/c.tot)+"%";
+  $("gLabel").textContent="Maîtrisées : "+c.mast+"/"+c.tot+" ("+Math.round(100*c.mast/c.tot)+"%) · Vues : "+c.seen;
+  $("saveInfo").textContent=S.savedAt?"Dernière sauvegarde : "+new Date(S.savedAt).toLocaleString("fr-FR"):"Aucune progression enregistrée pour l'instant.";
+}
+
+// ===================== ÉCRANS =====================
+let sel=new Set(Object.keys(THEMES)),nbSel="20",modeSel="all";
+let run=null;
+const app=$("app");
+
+function home(){
+  run=null;$("sessWrap").style.display="none";
+  let h='<div class="card"><h2>1. Choisis tes thèmes</h2><div class="row"><button class="btn3" id="allT">Tout cocher</button><button class="btn3" id="noT">Tout décocher</button></div><div class="themes">';
+  for(const k in THEMES){const l=Q.filter(q=>q.theme===k),c=counts(l);
+    h+='<label class="theme '+(sel.has(k)?"on":"")+'"><input type="checkbox" data-k="'+k+'" '+(sel.has(k)?"checked":"")+'><b>'+THEMES[k].ico+" "+esc(THEMES[k].n)+'</b><small>'+l.length+' questions · maîtrisées '+c.mast+'/'+c.tot+'</small><div class="bar thin"><div class="seen" style="width:'+(100*c.seen/c.tot)+'%"></div><div class="mast" style="width:'+(100*c.mast/c.tot)+'%"></div></div></label>';}
+  h+='</div></div><div class="card"><h2>2. Réglages</h2><div class="row"><label>Nombre de questions : <select id="nb">'+["10","20","30","50","all"].map(v=>'<option value="'+v+'" '+(v===nbSel?"selected":"")+'>'+(v==="all"?"Toutes":v)+'</option>').join("")+'</select></label>';
+  h+='<label>Questions : <select id="mode"><option value="all" '+(modeSel==="all"?"selected":"")+'>Toutes</option><option value="new" '+(modeSel==="new"?"selected":"")+'>Pas encore vues</option><option value="err" '+(modeSel==="err"?"selected":"")+'>Mes erreurs (dernière réponse fausse)</option><option value="notm" '+(modeSel==="notm"?"selected":"")+'>Pas encore maîtrisées</option></select></label></div>';
+  h+='<div class="row"><button class="btn" id="go">🚀 Lancer le quiz</button></div><p class="mini">Réponses écrites : les accents et majuscules ne comptent pas.</p></div>';
+  app.innerHTML=h;
+  app.querySelectorAll("input[data-k]").forEach(i=>i.onchange=()=>{i.checked?sel.add(i.dataset.k):sel.delete(i.dataset.k);home()});
+  $("allT").onclick=()=>{sel=new Set(Object.keys(THEMES));home()};
+  $("noT").onclick=()=>{sel=new Set();home()};
+  $("nb").onchange=e=>nbSel=e.target.value;
+  $("mode").onchange=e=>modeSel=e.target.value;
+  $("go").onclick=()=>{
+    let l=Q.filter(q=>sel.has(q.theme));
+    if(modeSel==="new")l=l.filter(q=>!S.stats[q.id]||!S.stats[q.id].s);
+    if(modeSel==="err")l=l.filter(q=>S.stats[q.id]&&S.stats[q.id].s&&!S.stats[q.id].l);
+    if(modeSel==="notm")l=l.filter(q=>!(S.stats[q.id]&&S.stats[q.id].l));
+    if(!l.length){toast("Aucune question ne correspond à ce choix.");return}
+    l=shuffle(l);if(nbSel!=="all")l=l.slice(0,+nbSel);
+    start(l);
+  };
+}
+
+function start(list){
+  run={list,i:0,res:[],done:false};
+  $("sessWrap").style.display="block";
+  question();
+}
+function updSess(){
+  const n=run.list.length,d=run.res.length;
+  $("sBar").style.width=(100*d/n)+"%";
+  $("sLabel").textContent="Session : "+d+"/"+n+" répondues";
+  $("sScore").textContent="Score : "+run.res.filter(r=>r.ok).length+"/"+d;
+}
+function question(){
+  updSess();
+  const q=run.list[run.i];
+  let h='<div class="card"><div class="qhead"><span>Question '+(run.i+1)+' / '+run.list.length+'</span><span class="tag">'+THEMES[q.theme].ico+" "+esc(THEMES[q.theme].n)+'</span></div><div class="q">'+esc(q.q)+'</div>';
+  if(q.type==="qcm"){
+    run.opts=shuffle(q.opts.map((t,i)=>({t,i})));
+    h+=run.opts.map((o,k)=>'<button class="opt" data-k="'+k+'">'+esc(o.t)+'</button>').join("");
+  }else{
+    h+='<input type="text" id="ans" placeholder="Ta réponse…" autocomplete="off" autocapitalize="off"><div class="row"><button class="btn" id="chk">Valider</button><button class="btn3" id="skip">Je ne sais pas</button></div>';
+  }
+  h+='<div id="fb"></div><div id="nx"></div></div>';
+  app.innerHTML=h;window.scrollTo({top:0});
+  if(q.type==="qcm"){
+    app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const o=run.opts[+b.dataset.k],ok=o.i===q.good;
+      app.querySelectorAll(".opt").forEach((x,k)=>{x.disabled=true;if(run.opts[k].i===q.good)x.classList.add("good")});
+      if(!ok)b.classList.add("bad");
+      finish(q,ok,q.opts[q.good]);
+    });
+  }else{
+    const inp=$("ans");inp.focus();
+    const go=skip=>{if(run.locked)return;const v=norm(inp.value);const ok=!skip&&v!==""&&q.acc.some(a=>norm(a)===v);inp.disabled=true;$("chk").disabled=true;$("skip").disabled=true;finish(q,ok,q.acc[0]);};
+    $("chk").onclick=()=>go(false);$("skip").onclick=()=>go(true);
+    inp.onkeydown=e=>{if(e.key==="Enter")go(false)};
+  }
+}
+function finish(q,ok,answer){
+  run.res.push({id:q.id,theme:q.theme,ok,q:q.q,answer});
+  const st=S.stats[q.id]||{s:0,c:0,l:false};st.s++;if(ok)st.c++;st.l=ok;st.t=Date.now();S.stats[q.id]=st;save();
+  updSess();
+  $("fb").innerHTML='<div class="fb '+(ok?"good":"bad")+'">'+(ok?"✅ <b>Bonne réponse !</b>":"❌ <b>Pas tout à fait.</b> Réponse attendue : <b>"+esc(answer)+"</b>")+'<br>'+esc(q.ex)+'</div>';
+  const last=run.i>=run.list.length-1;
+  $("nx").innerHTML='<div class="row"><button class="btn" id="next">'+(last?"Voir mon score 🏁":"Question suivante →")+'</button></div>';
+  $("next").focus();
+  $("next").onclick=()=>{if(last)end();else{run.i++;question()}};
+}
+function end(){
+  const tot=run.res.length,ok=run.res.filter(r=>r.ok).length,pct=Math.round(100*ok/tot);
+  S.sessions=(S.sessions||[]).concat([{d:Date.now(),ok,tot}]).slice(-100);save();
+  const by={};run.res.forEach(r=>{(by[r.theme]=by[r.theme]||{ok:0,t:0}).t++;if(r.ok)by[r.theme].ok++});
+  let h='<div class="card"><h2>🏁 Résultat</h2><div class="score">'+ok+' / '+tot+' ('+pct+'%)</div><p style="text-align:center">'+(pct>=85?"Excellent, tu es prêt(e) ! 🎉":pct>=60?"Bien, continue sur tes points faibles 💪":"Courage, refais tes erreurs pour progresser 📚")+'</p><h2>Par thème</h2>';
+  for(const k in by){const p=100*by[k].ok/by[k].t;h+='<div class="thr"><span>'+THEMES[k].ico+" "+esc(THEMES[k].n)+'</span><div class="bar"><div class="mast" style="width:'+p+'%"></div></div><span>'+by[k].ok+'/'+by[k].t+'</span></div>';}
+  h+='</div>';
+  const wrong=run.res.filter(r=>!r.ok);
+  if(wrong.length){h+='<div class="card"><h2>À revoir ('+wrong.length+')</h2>'+wrong.map(r=>'<div class="err"><b>'+esc(r.q)+'</b><br>→ '+esc(r.answer)+'</div>').join("")+'</div>';}
+  h+='<div class="row">'+(wrong.length?'<button class="btn" id="redo">🔁 Refaire mes erreurs</button>':'')+'<button class="btn2" id="again">🔄 Nouveau quiz</button><button class="btn3" id="hm">🏠 Accueil</button></div>';
+  app.innerHTML=h;window.scrollTo({top:0});
+  $("sLabel").textContent="Session terminée";
+  if($("redo"))$("redo").onclick=()=>start(shuffle(wrong.map(r=>Q.find(q=>q.id===r.id))));
+  $("again").onclick=()=>$("go")?null:home();
+  $("again").onclick=home;$("hm").onclick=home;
+}
+
+// ===================== IMPORT / EXPORT =====================
+function payload(){return JSON.stringify({app:"quiz-dgemc",version:1,exportedAt:new Date().toISOString(),stats:S.stats,sessions:S.sessions||[]})}
+function modal(html,wire){const bg=document.createElement("div");bg.className="modalbg";bg.innerHTML='<div class="modal">'+html+'</div>';document.body.appendChild(bg);bg.onclick=e=>{if(e.target===bg)bg.remove()};wire&&wire(bg);return bg}
+function parseData(text){
+  let o;try{o=JSON.parse(text)}catch(e){toast("Fichier invalide : ce n'est pas un JSON.");return null}
+  if(!o||o.app!=="quiz-dgemc"||typeof o.stats!=="object"){toast("Ce fichier n'est pas une sauvegarde de ce quiz.");return null}
+  const ids=new Set(Q.map(q=>q.id)),st={};
+  for(const k in o.stats){const v=o.stats[k];if(ids.has(k)&&v&&typeof v.s==="number")st[k]={s:v.s|0,c:v.c|0,l:!!v.l,t:v.t||0}}
+  return{stats:st,sessions:Array.isArray(o.sessions)?o.sessions.filter(x=>x&&typeof x.ok==="number"&&typeof x.tot==="number").slice(-100):[]};
+}
+function askImport(d){
+  const c=counts(Q.filter(q=>d.stats[q.id]));
+  modal('<h2>Importer une sauvegarde</h2><p>Sauvegarde : <b>'+Object.keys(d.stats).length+'</b> questions travaillées, dont <b>'+c.mast+'</b> maîtrisées, '+d.sessions.length+' sessions.</p><p><b>Fusionner</b> garde le meilleur des deux (recommandé). <b>Remplacer</b> efface ta progression actuelle.</p><div class="row"><button class="btn" id="mMerge">Fusionner</button><button class="btn2" id="mRep">Remplacer</button><button class="btn3" id="mNo">Annuler</button></div>',bg=>{
+    bg.querySelector("#mNo").onclick=()=>bg.remove();
+    bg.querySelector("#mRep").onclick=()=>{S={stats:d.stats,sessions:d.sessions};save();bg.remove();home();toast("Progression remplacée ✅")};
+    bg.querySelector("#mMerge").onclick=()=>{
+      for(const k in d.stats){const a=S.stats[k],b=d.stats[k];if(!a||b.t>a.t||(b.t===a.t&&b.s>a.s))S.stats[k]={s:Math.max(a?a.s:0,b.s),c:Math.max(a?a.c:0,b.c),l:b.l,t:b.t};else{a.s=Math.max(a.s,b.s);a.c=Math.max(a.c,b.c)}}
+      const seen=new Set((S.sessions||[]).map(x=>x.d));S.sessions=(S.sessions||[]).concat(d.sessions.filter(x=>!seen.has(x.d))).slice(-100);
+      save();bg.remove();home();toast("Progression fusionnée ✅")};
+  });
+}
+$("bExp").onclick=()=>{
+  try{const b=new Blob([payload()],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="quiz-dgemc-progression-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Export lancé ⬇️ (sinon utilise « Sauvegarde en texte »)");}
+  catch(e){toast("Téléchargement bloqué : utilise « Sauvegarde en texte ».")}
+};
+$("bImp").onclick=()=>$("fileIn").click();
+$("fileIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const d=parseData(r.result);if(d)askImport(d)};r.readAsText(f);e.target.value=""};
+$("bTxt").onclick=()=>modal('<h2>Sauvegarde en texte</h2><p class="mini">Copie ce texte pour le conserver (notes, mail…). Pour restaurer, colle-le dans la zone puis clique sur « Importer ce texte ».</p><textarea id="ta"></textarea><div class="row"><button class="btn" id="cp">Copier</button><button class="btn2" id="imt">Importer ce texte</button><button class="btn3" id="cl">Fermer</button></div>',bg=>{
+  const ta=bg.querySelector("#ta");ta.value=payload();
+  bg.querySelector("#cp").onclick=()=>{ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}toast(ok?"Copié ✅":"Sélectionne le texte et copie-le (Ctrl+C)")};
+  bg.querySelector("#imt").onclick=()=>{const d=parseData(ta.value);if(d){bg.remove();askImport(d)}};
+  bg.querySelector("#cl").onclick=()=>bg.remove();
+});
+$("bReset").onclick=()=>modal('<h2>Réinitialiser ?</h2><p>Toute ta progression sera effacée. Pense à l\'exporter avant.</p><div class="row"><button class="btn2" id="y" style="background:var(--ko);color:#fff">Oui, tout effacer</button><button class="btn3" id="n">Annuler</button></div>',bg=>{
+  bg.querySelector("#n").onclick=()=>bg.remove();
+  bg.querySelector("#y").onclick=()=>{S={stats:{},sessions:[]};save();bg.remove();home();toast("Progression effacée")};
+});
+
+renderGlobal();home();
+</script>
+</body>
+</html>
